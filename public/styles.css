@@ -1104,6 +1104,678 @@ tbody td[colspan] {
 
 }
 
+@media (min-width: 1101px) {
+  .shell {
+    width: min(1580px, calc(100% - 24px));
+    padding: 10px 0;
+  }
+
+  .masthead {
+    grid-template-columns: minmax(240px, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 10px;
+  }
+
+  .product-mark {
+    margin-bottom: 4px;
+    font-size: 0.7rem;
+  }
+
+  .product-mark span {
+    width: 16px;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 3.1vw, 2.9rem);
+  }
+
+  .host-meta {
+    margin-top: 5px;
+    font-size: 0.76rem;
+  }
+
+  .status-strip {
+    grid-template-columns: auto auto auto auto minmax(140px, auto);
+    border-radius: 8px;
+  }
+
+  .status-item {
+    padding: 7px 10px 8px;
+  }
+
+  .status-label {
+    margin-bottom: 3px;
+    font-size: 0.6rem;
+  }
+
+  .status-item strong {
+    font-size: 0.74rem;
+  }
+
+  .instrument-board {
+    border-radius: 12px;
+  }
+
+  .cpu-module {
+    grid-column: span 5;
+  }
+
+  .memory-module {
+    grid-column: span 3;
+  }
+
+  .network-module {
+    grid-column: span 4;
+  }
+
+  .module {
+    padding: 12px 14px;
+  }
+
+  .module-head {
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+    padding-bottom: 7px;
+  }
+
+  .module-head h2,
+  .process-board-head h2 {
+    font-size: 0.9rem;
+  }
+
+  .module-note,
+  .process-board-head p {
+    margin-top: 2px;
+    font-size: 0.65rem;
+  }
+
+  .hero-readout {
+    font-size: clamp(1.8rem, 2.5vw, 2.45rem);
+  }
+
+  .compact-readout {
+    font-size: clamp(1.45rem, 2.1vw, 1.95rem);
+  }
+
+  .cpu-layout {
+    grid-template-columns: 94px minmax(0, 1fr);
+    gap: 11px;
+  }
+
+  .ring {
+    width: 94px;
+    height: 94px;
+  }
+
+  .ring span {
+    font-size: 1.18rem;
+  }
+
+  .telemetry-grid {
+    gap: 5px;
+  }
+
+  .telemetry {
+    padding: 5px 7px;
+  }
+
+  .telemetry span,
+  .breakdown span,
+  .rate-pair span,
+  .traffic-total-grid span,
+  dt {
+    font-size: 0.59rem;
+  }
+
+  .telemetry strong,
+  .breakdown strong,
+  .rate-pair strong,
+  .traffic-total-grid strong,
+  dd {
+    margin-top: 2px;
+    font-size: 0.78rem;
+  }
+
+  .breakdown {
+    gap: 7px;
+    margin-top: 8px;
+    padding-top: 7px;
+  }
+
+  .breakdown strong {
+    font-size: 0.82rem;
+  }
+
+  .core-grid {
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .core-cell {
+    padding: 4px 4px 3px;
+  }
+
+  .core-cell span {
+    height: 3px;
+  }
+
+  .core-cell strong {
+    margin-top: 3px;
+    font-size: 0.54rem;
+  }
+
+  .reservoir-bar {
+    height: 10px;
+  }
+
+  .metric-list {
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .metric-list div {
+    padding: 5px 7px;
+  }
+
+  .metric-list dd {
+    font-size: 0.75rem;
+  }
+
+  .memory-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .network-module .metric-list,
+  .network-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 6px;
+  }
+
+  .network-list div {
+    padding: 5px 7px;
+  }
+
+  .rate-pair {
+    gap: 5px;
+  }
+
+  .rate-pair > div {
+    padding: 6px 8px;
+  }
+
+  .rate-pair.large strong {
+    margin-top: 2px;
+    font-size: 1.12rem;
+  }
+
+  .traffic-total-grid {
+    gap: 5px;
+    margin-top: 5px;
+  }
+
+  .traffic-total-grid div {
+    padding: 5px 7px;
+  }
+
+  .traffic-total-grid strong {
+    font-size: 0.78rem;
+  }
+
+  .storage-module {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 9px 14px;
+  }
+
+  .storage-head {
+    margin-bottom: 0;
+  }
+
+  .storage-headline {
+    gap: 18px;
+  }
+
+  .storage-headline div {
+    min-width: 68px;
+  }
+
+  .storage-headline strong {
+    font-size: 1.08rem;
+  }
+
+  .volume-grid {
+    gap: 8px;
+  }
+
+  .volume-bay {
+    padding: 8px 10px;
+    border-left-width: 3px;
+    border-radius: 6px;
+  }
+
+  .volume-head {
+    gap: 8px;
+  }
+
+  .drive-led {
+    width: 6px;
+    height: 6px;
+    margin-top: 3px;
+  }
+
+  .volume-identity h3 {
+    font-size: 0.82rem;
+  }
+
+  .volume-identity p {
+    margin-top: 2px;
+    font-size: 0.62rem;
+  }
+
+  .volume-percent {
+    font-size: 1.3rem;
+  }
+
+  .volume-rail {
+    height: 7px;
+    margin: 7px 0 6px;
+  }
+
+  .volume-stats {
+    gap: 4px;
+  }
+
+  .volume-stats dt {
+    font-size: 0.56rem;
+  }
+
+  .volume-stats dd {
+    margin-top: 2px;
+    font-size: 0.72rem;
+  }
+
+  .volume-foot {
+    margin-top: 5px;
+    padding-top: 5px;
+  }
+
+  .volume-source,
+  .volume-type {
+    font-size: 0.56rem;
+  }
+
+  .io-console {
+    gap: 7px;
+    padding: 8px 9px;
+    border-radius: 6px;
+  }
+
+  .io-console-head span {
+    font-size: 0.62rem;
+  }
+
+  .io-console-head strong {
+    font-size: 1.05rem;
+  }
+
+  .io-busy-track {
+    height: 4px;
+    margin-top: 5px;
+  }
+
+  .io-rates > div {
+    padding: 5px 7px;
+  }
+
+  .io-rates strong {
+    margin-top: 2px;
+    font-size: 0.8rem;
+  }
+
+  .io-console .module-note {
+    font-size: 0.59rem;
+  }
+
+  .process-board {
+    margin-top: 9px;
+    border-radius: 12px;
+  }
+
+  .process-board-head {
+    padding: 8px 14px 7px;
+  }
+
+  .process-board-head p {
+    display: none;
+  }
+
+  .process-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+  }
+
+  .process-section {
+    padding: 7px 10px 8px;
+  }
+
+  .process-section + .process-section {
+    border-top: 0;
+  }
+
+  .process-section-head {
+    margin-bottom: 4px;
+  }
+
+  .process-section-head h3 {
+    font-size: 0.76rem;
+  }
+
+  .table-scroll {
+    border-radius: 5px;
+  }
+
+  table,
+  .process-section:nth-child(2) table {
+    min-width: 0;
+  }
+
+  th,
+  td {
+    padding: 3px 5px;
+  }
+
+  thead th {
+    font-size: 0.58rem;
+  }
+
+  tbody td {
+    font-size: 0.68rem;
+  }
+
+  #topCpuTable td:nth-child(2) {
+    max-width: 68px;
+  }
+
+  #topCpuTable td:nth-child(3),
+  #topMemoryTable td:nth-child(2) {
+    max-width: 150px;
+  }
+}
+
+@media (min-width: 1101px) and (max-height: 820px) {
+  .shell {
+    padding: 6px 0;
+  }
+
+  .masthead {
+    margin-bottom: 6px;
+  }
+
+  .product-mark {
+    display: none;
+  }
+
+  h1 {
+    font-size: 1.9rem;
+  }
+
+  .host-meta {
+    margin-top: 3px;
+    font-size: 0.68rem;
+  }
+
+  .status-item {
+    padding: 4px 8px 5px;
+  }
+
+  .status-label {
+    margin-bottom: 2px;
+    font-size: 0.54rem;
+  }
+
+  .status-item strong {
+    font-size: 0.68rem;
+  }
+
+  .module {
+    padding: 8px 10px;
+  }
+
+  .module-head {
+    margin-bottom: 6px;
+    padding-bottom: 5px;
+  }
+
+  .module-note,
+  .process-board-head p {
+    margin-top: 1px;
+    font-size: 0.56rem;
+  }
+
+  .hero-readout {
+    font-size: 1.6rem;
+  }
+
+  .compact-readout {
+    font-size: 1.3rem;
+  }
+
+  .cpu-layout {
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .ring {
+    width: 78px;
+    height: 78px;
+  }
+
+  .ring span {
+    font-size: 0.98rem;
+  }
+
+  .telemetry-grid {
+    gap: 3px;
+  }
+
+  .telemetry {
+    padding: 4px 6px;
+  }
+
+  .telemetry span,
+  .breakdown span,
+  .rate-pair span,
+  .traffic-total-grid span,
+  dt {
+    font-size: 0.53rem;
+  }
+
+  .telemetry strong,
+  .breakdown strong,
+  .rate-pair strong,
+  .traffic-total-grid strong,
+  dd {
+    font-size: 0.68rem;
+  }
+
+  .breakdown {
+    gap: 5px;
+    margin-top: 5px;
+    padding-top: 4px;
+  }
+
+  .breakdown strong {
+    font-size: 0.72rem;
+  }
+
+  .core-grid {
+    gap: 3px;
+    margin-top: 5px;
+  }
+
+  .core-cell {
+    padding: 3px 3px 2px;
+  }
+
+  .core-cell strong {
+    margin-top: 2px;
+    font-size: 0.48rem;
+  }
+
+  .reservoir-bar {
+    height: 7px;
+  }
+
+  .metric-list {
+    gap: 4px;
+    margin-top: 5px;
+  }
+
+  .metric-list div {
+    padding: 4px 5px;
+  }
+
+  .metric-list dd {
+    font-size: 0.68rem;
+  }
+
+  .rate-pair > div {
+    padding: 4px 6px;
+  }
+
+  .rate-pair.large strong {
+    font-size: 0.95rem;
+  }
+
+  .traffic-total-grid {
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  .traffic-total-grid div {
+    padding: 4px 5px;
+  }
+
+  .traffic-total-grid strong {
+    font-size: 0.7rem;
+  }
+
+  .storage-module {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 6px 10px;
+  }
+
+  .storage-headline strong {
+    font-size: 0.96rem;
+  }
+
+  .volume-bay {
+    padding: 6px 7px;
+  }
+
+  .volume-identity h3 {
+    font-size: 0.74rem;
+  }
+
+  .volume-identity p {
+    font-size: 0.56rem;
+  }
+
+  .volume-percent {
+    font-size: 1.08rem;
+  }
+
+  .volume-rail {
+    height: 5px;
+    margin: 5px 0 4px;
+  }
+
+  .volume-stats dt {
+    font-size: 0.5rem;
+  }
+
+  .volume-stats dd {
+    font-size: 0.64rem;
+  }
+
+  .volume-foot {
+    margin-top: 4px;
+    padding-top: 3px;
+  }
+
+  .volume-source,
+  .volume-type {
+    font-size: 0.5rem;
+  }
+
+  .io-console {
+    gap: 4px;
+    padding: 6px 7px;
+  }
+
+  .io-console-head strong {
+    font-size: 0.95rem;
+  }
+
+  .io-busy-track {
+    height: 3px;
+    margin-top: 4px;
+  }
+
+  .io-rates > div {
+    padding: 4px 5px;
+  }
+
+  .io-rates strong {
+    font-size: 0.72rem;
+  }
+
+  .io-console .module-note {
+    font-size: 0.54rem;
+  }
+
+  .process-board {
+    margin-top: 6px;
+  }
+
+  .process-board-head {
+    padding: 5px 10px 4px;
+  }
+
+  .process-board-head h2 {
+    font-size: 0.78rem;
+  }
+
+  .process-section {
+    padding: 5px 7px 6px;
+  }
+
+  .process-section-head {
+    margin-bottom: 2px;
+  }
+
+  .process-section-head h3 {
+    font-size: 0.68rem;
+  }
+
+  th,
+  td {
+    padding: 2px 4px;
+  }
+
+  thead th {
+    font-size: 0.52rem;
+  }
+
+  tbody td {
+    font-size: 0.62rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
