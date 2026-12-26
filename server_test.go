@@ -104,11 +104,11 @@ func TestSimplifiedDashboardAssets(t *testing.T) {
 		}
 	}
 	for _, heading := range []string{"网络吞吐", "进程热点"} {
-		if !strings.Contains(string(html), "<h2>"+heading+"</h2>") {
+		if !strings.Contains(string(html), ">"+heading+"</h2>") {
 			t.Errorf("required dashboard section missing: %s", heading)
 		}
 	}
-	for _, id := range []string{"rxRate", "txRate", "rxTotal", "txTotal", "trafficTotal", "packetRate", "topCpuTable", "topMemoryTable"} {
+	for _, id := range []string{"rxRate", "txRate", "rxTotal", "txTotal", "trafficTotal", "packetRate", "storageVolumes", "topCpuTable", "topMemoryTable"} {
 		if !strings.Contains(string(html), `id="`+id+`"`) {
 			t.Errorf("required dashboard element missing: %s", id)
 		}
@@ -214,5 +214,36 @@ func TestCounterResetAndDiskAggregation(t *testing.T) {
 	selected := selectAggregateDiskDevices(devices)
 	if len(selected) != 1 || selected[0].Name != "sda" {
 		t.Fatalf("aggregate disk counted mapped devices: %+v", selected)
+	}
+}
+
+func TestParseFilesystemsKeepsMountedDataVolumes(t *testing.T) {
+	output := `Filesystem Type 1-blocks Used Available Capacity Mounted on
+tmpfs tmpfs 822726656 2007040 820719616 1% /run
+efivarfs efivarfs 131072 98393 27559 79% /sys/firmware/efi/efivars
+/dev/mapper/ubuntu--vg-ubuntu--lv ext4 248215199744 57617825792 179374231552 25% /
+/dev/sda1 ext4 491106512896 209048203264 277040467968 44% /mnt/media
+/dev/sdc1 ext4 1024000000 102400000 922400000 10% /mnt/my media
+/dev/sdb2 ext4 2040373248 211017728 1705205760 12% /boot`
+	filesystems := parseFilesystems(output)
+	if len(filesystems) != 4 {
+		t.Fatalf("unexpected filesystem count: %+v", filesystems)
+	}
+	if filesystems[0].Mount != "/" {
+		t.Fatalf("root filesystem must be listed first: %+v", filesystems)
+	}
+	mounts := map[string]bool{}
+	for _, filesystem := range filesystems {
+		mounts[filesystem.Mount] = true
+	}
+	for _, mount := range []string{"/", "/mnt/media", "/mnt/my media", "/boot"} {
+		if !mounts[mount] {
+			t.Errorf("mounted filesystem missing: %s", mount)
+		}
+	}
+	for _, mount := range []string{"/run", "/sys/firmware/efi/efivars"} {
+		if mounts[mount] {
+			t.Errorf("pseudo filesystem must be filtered: %s", mount)
+		}
 	}
 }

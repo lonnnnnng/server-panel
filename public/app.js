@@ -32,16 +32,15 @@ const els = {
   memoryCached: byId('memoryCached'),
   swapUsage: byId('swapUsage'),
   diskValue: byId('diskValue'),
-  diskBar: byId('diskBar'),
-  diskMount: byId('diskMount'),
-  diskUsed: byId('diskUsed'),
-  diskAvailable: byId('diskAvailable'),
+  diskVolumeCount: byId('diskVolumeCount'),
+  storageVolumes: byId('storageVolumes'),
   diskBusy: byId('diskBusy'),
   diskReadRate: byId('diskReadRate'),
   diskWriteRate: byId('diskWriteRate'),
+  diskScope: byId('diskScope'),
+  ioConsole: byId('ioConsole'),
   activeIfaces: byId('activeIfaces'),
   networkScope: byId('networkScope'),
-  diskScope: byId('diskScope'),
   rxRate: byId('rxRate'),
   txRate: byId('txRate'),
   rxTotal: byId('rxTotal'),
@@ -97,12 +96,14 @@ function formatRate(bytesPerSecond) {
 }
 
 function formatDuration(seconds) {
-  const days = Math.floor(seconds / 86400);
-  const hours = Math.floor((seconds % 86400) / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
+  if (!Number.isFinite(seconds)) return '--';
+  const safeSeconds = Math.max(seconds, 0);
+  const days = Math.floor(safeSeconds / 86400);
+  const hours = Math.floor((safeSeconds % 86400) / 3600);
+  const minutes = Math.floor((safeSeconds % 3600) / 60);
   if (days > 0) return `${days} 天 ${hours} 小时`;
   if (hours > 0) return `${hours} 小时 ${minutes} 分钟`;
-  return `${Math.max(minutes, 0)} 分钟`;
+  return `${minutes} 分钟`;
 }
 
 function formatDateTime(value) {
@@ -117,7 +118,7 @@ function formatDateTime(value) {
 }
 
 function formatTemp(celsius) {
-  return Number.isFinite(celsius) ? `${celsius.toFixed(1)} C` : '--';
+  return Number.isFinite(celsius) ? `${celsius.toFixed(1)} °C` : '--';
 }
 
 function setWidth(element, value) {
@@ -192,31 +193,103 @@ function renderMemory(memory) {
     : '未启用';
 }
 
+function selectDisplayVolumes(disk) {
+  const filesystems = Array.isArray(disk?.filesystems) ? disk.filesystems : [];
+  // long: /boot 与 EFI 分区属于系统启动结构，不作为独立数据盘展示，避免掩盖真正新增的存储卷。
+  const ignoredMounts = new Set(['/boot', '/boot/efi']);
+  const volumes = filesystems.filter((filesystem) => {
+    const mount = String(filesystem.mount || '');
+    return Number(filesystem.total) > 0 && mount && !ignoredMounts.has(mount);
+  });
+  if (volumes.length) return volumes;
+  if (disk?.valid && Number(disk.total) > 0) {
+    return [{
+      filesystem: disk.filesystem || 'unknown',
+      type: disk.type || 'unknown',
+      mount: disk.mount || '/',
+      total: disk.total,
+      used: disk.used,
+      available: disk.available,
+      percent: disk.percent
+    }];
+  }
+  return [];
+}
+
+function renderVolume(filesystem) {
+  const mount = String(filesystem.mount || '/');
+  const name = mount === '/' ? '系统盘' : mount;
+  const percent = Number.isFinite(Number(filesystem.percent)) ? clamp(Number(filesystem.percent)) : 0;
+  const statusClass = percent >= 95 ? 'volume-critical' : percent >= 85 ? 'volume-warning' : '';
+  const source = escapeHtml(filesystem.filesystem || '未知设备');
+  const fsType = escapeHtml(filesystem.type || 'unknown');
+  const safeName = escapeHtml(name);
+  const safeMount = escapeHtml(mount);
+  return `
+    <article class="volume-bay ${statusClass}" aria-label="${safeName}，已使用 ${formatPercent(percent)}">
+      <div class="volume-head">
+        <div class="volume-identity">
+          <span class="drive-led" aria-hidden="true"></span>
+          <div>
+            <h3>${safeName}</h3>
+            <p>挂载于 ${safeMount}</p>
+          </div>
+        </div>
+        <strong class="volume-percent">${formatPercent(percent)}</strong>
+      </div>
+      <div class="volume-rail" role="progressbar" aria-label="${safeName}使用率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent.toFixed(0)}">
+        <span style="width: ${percent}%"></span>
+      </div>
+      <dl class="volume-stats">
+        <div><dt>已用</dt><dd>${formatBytes(Number(filesystem.used))}</dd></div>
+        <div><dt>可用</dt><dd>${formatBytes(Number(filesystem.available))}</dd></div>
+        <div><dt>总量</dt><dd>${formatBytes(Number(filesystem.total))}</dd></div>
+      </dl>
+      <div class="volume-foot">
+        <span class="volume-source" title="${source}">${source}</span>
+        <span class="volume-type">${fsType}</span>
+      </div>
+    </article>
+  `;
+}
+
 function renderDisk(disk) {
-  els.diskValue.textContent = formatPercent(disk.valid ? disk.percent : null);
-  setWidth(els.diskBar, disk.valid ? disk.percent : 0);
-  els.diskMount.textContent = disk.mount || '/';
-  els.diskUsed.textContent = disk.valid ? `${formatBytes(disk.used)} / ${formatBytes(disk.total)}` : '--';
-  els.diskAvailable.textContent = disk.valid ? formatBytes(disk.available) : '--';
-  const validIO = disk.io?.valid && disk.io?.rateValid;
-  els.diskBusy.textContent = formatPercent(validIO ? disk.io.busyPercent : null);
+  const volumes = selectDisplayVolumes(disk);
+  els.storageVolumes.innerHTML = volumes.length
+    ? volumes.map(renderVolume).join('')
+    : '<p class="empty-state">暂无可用磁盘数据</p>';
+  els.diskVolumeCount.textContent = volumes.length ? String(volumes.length) : '--';
+  els.diskValue.textContent = formatPercent(disk?.valid ? disk.percent : null);
+
+  const validIO = Boolean(disk?.io?.valid && disk?.io?.rateValid);
+  const busy = validIO ? disk.io.busyPercent : null;
+  els.diskBusy.textContent = formatPercent(busy);
   els.diskReadRate.textContent = formatRate(validIO ? disk.io.readRate : null);
   els.diskWriteRate.textContent = formatRate(validIO ? disk.io.writeRate : null);
-  els.diskScope.textContent = disk.io?.scope === 'whole-system-fallback' ? '整机 IO（逻辑设备回退，可能重复）' : '整机物理盘 IO（非根分区独占）';
+  els.ioConsole.style.setProperty('--busy', clamp(busy).toFixed(1));
+  els.diskScope.textContent = disk?.io?.scope === 'whole-system-fallback'
+    ? '整机 IO（逻辑设备回退，可能重复）'
+    : '整机物理盘 IO（非单个分区独占）';
 }
 
 function renderNetwork(network, tcp) {
   els.activeIfaces.textContent = network.valid ? `${network.selectedInterfaces?.length || 0} 口` : '--';
-  els.networkScope.textContent = network.scope === 'physical' ? `物理网口：${network.selectedInterfaces?.join('、') || '无'}` : '虚拟接口回退：可能跨层重复计数';
+  els.networkScope.textContent = network.scope === 'physical'
+    ? `物理网口：${network.selectedInterfaces?.join('、') || '无'}`
+    : '虚拟接口回退：可能跨层重复计数';
   els.rxRate.textContent = formatRate(network.valid && network.rateValid ? network.rxRate : null);
   els.txRate.textContent = formatRate(network.valid && network.rateValid ? network.txRate : null);
   els.rxTotal.textContent = formatBytes(network.valid ? network.rxBytes : null);
   els.txTotal.textContent = formatBytes(network.valid ? network.txBytes : null);
   els.trafficTotal.textContent = formatBytes(network.valid ? network.rxBytes + network.txBytes : null);
-  els.packetRate.textContent = network.valid && network.rateValid ? `${formatNumber(network.rxPacketRate)}/${formatNumber(network.txPacketRate)} pps` : '--';
+  els.packetRate.textContent = network.valid && network.rateValid
+    ? `${formatNumber(network.rxPacketRate)}/${formatNumber(network.txPacketRate)} pps`
+    : '--';
   els.netErrorsDrops.textContent = network.valid ? `${formatNumber(network.errors)} / ${formatNumber(network.drops)}` : '--';
   els.tcpEstablished.textContent = tcp.valid ? formatNumber(tcp.established) : '--';
-  els.tcpListening.textContent = tcp.valid ? `${formatNumber(tcp.listening)} TCP / ${formatNumber(tcp.udpListening)} UDP${tcp.partial ? '（部分）' : ''}` : '--';
+  els.tcpListening.textContent = tcp.valid
+    ? `${formatNumber(tcp.listening)} TCP / ${formatNumber(tcp.udpListening)} UDP${tcp.partial ? '（部分）' : ''}`
+    : '--';
 }
 
 function escapeHtml(value) {

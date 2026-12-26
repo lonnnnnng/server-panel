@@ -734,11 +734,19 @@ func readDisk(s *AppState) DiskMetrics {
 
 func readFilesystems() []Filesystem {
 	out, err := exec.Command("df", "-B1", "-P", "-T").Output()
-	if err != nil {
+	// long: df 遇到单个失联挂载时仍可能输出其余可用卷，不能因为部分失败而丢掉整张磁盘列表。
+	if err != nil && len(out) == 0 {
 		return nil
 	}
+	return parseFilesystems(string(out))
+}
+
+func parseFilesystems(output string) []Filesystem {
 	var filesystems []Filesystem
-	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+	lines := strings.Split(strings.TrimSpace(output), "\n")
+	if len(lines) < 2 {
+		return nil
+	}
 	for _, line := range lines[1:] {
 		parts := strings.Fields(line)
 		if len(parts) < 7 {
@@ -748,7 +756,7 @@ func readFilesystems() []Filesystem {
 		used := parseUint(parts[3])
 		available := parseUint(parts[4])
 		mount := strings.Join(parts[6:], " ")
-		if total == 0 || (mount != "/" && (parts[1] == "tmpfs" || parts[1] == "devtmpfs")) {
+		if total == 0 || isPseudoFilesystem(parts[1], mount) {
 			continue
 		}
 		filesystems = append(filesystems, Filesystem{
@@ -762,7 +770,7 @@ func readFilesystems() []Filesystem {
 			Percent: filesystemPercent(used, available),
 		})
 	}
-	sort.Slice(filesystems, func(i, j int) bool {
+	sort.SliceStable(filesystems, func(i, j int) bool {
 		if filesystems[i].Mount == filesystems[j].Mount {
 			return false
 		}
@@ -778,6 +786,22 @@ func readFilesystems() []Filesystem {
 		filesystems = filesystems[:10]
 	}
 	return filesystems
+}
+
+func isPseudoFilesystem(fsType, mount string) bool {
+	// long: 根分区即使运行在 overlay 中也必须保留，其余内核伪文件系统不代表可供运维判断的存储卷。
+	if mount == "/" {
+		return false
+	}
+	switch fsType {
+	case "tmpfs", "devtmpfs", "efivarfs", "squashfs", "overlay", "aufs",
+		"proc", "sysfs", "cgroup", "cgroup2", "pstore", "debugfs", "tracefs",
+		"securityfs", "configfs", "fusectl", "hugetlbfs", "mqueue", "ramfs",
+		"rpc_pipefs", "autofs", "nsfs", "binfmt_misc", "bpf", "devpts", "selinuxfs":
+		return true
+	default:
+		return false
+	}
 }
 
 func readDiskIO(s *AppState) DiskIO {

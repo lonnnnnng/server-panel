@@ -8,69 +8,75 @@
   </head>
   <body>
     <main class="shell">
-      <header class="topbar">
-        <div class="title-block">
-          <p class="eyebrow">Server Panel</p>
+      <header class="masthead">
+        <div class="host-block">
+          <p class="product-mark"><span aria-hidden="true"></span>服务器面板</p>
           <h1 id="hostname">服务器面板</h1>
-          <p id="hostSubtitle" class="subtitle">--</p>
+          <p id="hostSubtitle" class="host-meta">正在读取主机信息</p>
         </div>
-        <div class="top-meta" aria-live="polite">
-          <div class="status-pill">
-            <span class="status-dot" id="connectionDot"></span>
-            <span id="connectionText">连接中</span>
+
+        <div class="status-strip" aria-live="polite">
+          <div class="status-item connection-item">
+            <span class="status-label">连接</span>
+            <strong class="connection-copy">
+              <span class="status-dot" id="connectionDot" aria-hidden="true"></span>
+              <span id="connectionText">连接中</span>
+            </strong>
           </div>
-          <div class="meta-pill">
-            <span>刷新</span>
+          <div class="status-item">
+            <span class="status-label">刷新</span>
             <strong id="timestamp">--</strong>
           </div>
-          <div class="meta-pill">
-            <span>开机时间</span>
+          <div class="status-item">
+            <span class="status-label">开机时间</span>
             <strong id="bootTimeBadge">--</strong>
           </div>
-          <div class="meta-pill">
-            <span>运行</span>
+          <div class="status-item">
+            <span class="status-label">运行</span>
             <strong id="uptimeBadge">--</strong>
           </div>
-          <div class="meta-pill address">
-            <span>地址</span>
+          <div class="status-item address-item">
+            <span class="status-label">地址</span>
             <strong id="primaryAddress">--</strong>
           </div>
         </div>
       </header>
 
-      <section class="overview-grid" aria-label="核心指标">
-        <article class="metric-card cpu-card">
-          <div class="card-head">
+      <section class="instrument-board" aria-label="核心指标">
+        <article class="module cpu-module">
+          <header class="module-head">
             <div>
-              <span class="label">CPU</span>
               <h2>计算负载</h2>
+              <p class="module-note">总使用率与各核占用</p>
             </div>
-            <strong id="cpuValue" class="metric-value">--</strong>
-          </div>
+            <strong id="cpuValue" class="hero-readout">--</strong>
+          </header>
+
           <div class="cpu-layout">
             <div class="ring" id="cpuRing" style="--value: 0">
               <span id="cpuRingValue">--</span>
             </div>
-            <div class="stacked-details">
-              <div class="kv">
+            <div class="telemetry-grid">
+              <div class="telemetry telemetry-wide">
                 <span>负载</span>
                 <strong id="cpuLoad">-- / -- / --</strong>
               </div>
-              <div class="kv">
+              <div class="telemetry">
                 <span>核心</span>
                 <strong id="cpuCores">--</strong>
               </div>
-              <div class="kv">
+              <div class="telemetry">
                 <span>频率</span>
                 <strong id="cpuSpeed">--</strong>
               </div>
-              <div class="kv">
+              <div class="telemetry">
                 <span>温度</span>
                 <strong id="cpuTemp">--</strong>
               </div>
             </div>
           </div>
-          <div class="breakdown">
+
+          <div class="breakdown" aria-label="CPU 时间分布">
             <div>
               <span>用户</span>
               <strong id="cpuUser">--</strong>
@@ -84,22 +90,24 @@
               <strong id="cpuIowait">--</strong>
             </div>
           </div>
-          <div id="perCoreGrid" class="core-grid"></div>
+          <div id="perCoreGrid" class="core-grid" aria-label="各核心使用率"></div>
         </article>
 
-        <article class="metric-card">
-          <div class="card-head">
+        <article class="module memory-module">
+          <header class="module-head">
             <div>
-              <span class="label memory-label">Memory</span>
               <h2>内存池</h2>
+              <p class="module-note">已用、可用与缓存</p>
             </div>
-            <strong id="memoryValue" class="metric-value">--</strong>
-          </div>
-          <div class="segmented-bar">
+            <strong id="memoryValue" class="hero-readout">--</strong>
+          </header>
+
+          <div class="reservoir-bar" aria-hidden="true">
             <span id="memoryUsedSegment" class="seg-used" style="width: 0%"></span>
             <span id="memoryCacheSegment" class="seg-cache" style="width: 0%"></span>
           </div>
-          <dl class="metric-list">
+
+          <dl class="metric-list memory-list">
             <div>
               <dt>已用</dt>
               <dd id="memoryUsed">--</dd>
@@ -119,57 +127,15 @@
           </dl>
         </article>
 
-        <article class="metric-card">
-          <div class="card-head">
+        <article class="module network-module">
+          <header class="module-head">
             <div>
-              <span class="label disk-label">Storage</span>
-              <h2>根分区</h2>
-            </div>
-            <strong id="diskValue" class="metric-value">--</strong>
-          </div>
-          <div class="bar">
-            <span id="diskBar" class="disk-fill" style="width: 0%"></span>
-          </div>
-          <dl class="metric-list">
-            <div>
-              <dt>挂载点</dt>
-              <dd id="diskMount">/</dd>
-            </div>
-            <div>
-              <dt>已用</dt>
-              <dd id="diskUsed">--</dd>
-            </div>
-            <div>
-              <dt>剩余</dt>
-              <dd id="diskAvailable">--</dd>
-            </div>
-            <div>
-              <dt title="整机所选物理盘中最高忙碌比例，不等于吞吐占设备极限的比例">整机 IO 忙碌</dt>
-              <dd id="diskBusy">--</dd>
-            </div>
-          </dl>
-          <p id="diskScope" class="muted">整机物理盘 IO（非根分区独占）</p>
-          <div class="rate-pair">
-            <div>
-              <span>读</span>
-              <strong id="diskReadRate">--</strong>
-            </div>
-            <div>
-              <span>写</span>
-              <strong id="diskWriteRate">--</strong>
-            </div>
-          </div>
-        </article>
-
-        <article class="metric-card">
-          <div class="card-head">
-            <div>
-              <span class="label network-label">Network</span>
               <h2>网络吞吐</h2>
+              <p id="networkScope" class="module-note">物理网口汇总</p>
             </div>
-            <strong id="activeIfaces" class="metric-value">--</strong>
-          </div>
-          <p id="networkScope" class="muted">物理网口汇总</p>
+            <strong id="activeIfaces" class="hero-readout compact-readout">--</strong>
+          </header>
+
           <div class="rate-pair large">
             <div>
               <span>入站</span>
@@ -180,6 +146,7 @@
               <strong id="txRate">--</strong>
             </div>
           </div>
+
           <div class="traffic-total-grid" aria-label="累计流量">
             <div>
               <span>累计接收</span>
@@ -194,7 +161,8 @@
               <strong id="trafficTotal">--</strong>
             </div>
           </div>
-          <dl class="metric-list">
+
+          <dl class="metric-list network-list">
             <div>
               <dt>包速率</dt>
               <dd id="packetRate">--</dd>
@@ -213,60 +181,110 @@
             </div>
           </dl>
         </article>
+
+        <article class="module storage-module">
+          <header class="module-head storage-head">
+            <div>
+              <h2>存储卷</h2>
+              <p class="module-note">各挂载卷容量与整机磁盘活动</p>
+            </div>
+            <div class="storage-headline">
+              <div>
+                <span>数据卷</span>
+                <strong id="diskVolumeCount">--</strong>
+              </div>
+              <div>
+                <span>系统盘</span>
+                <strong id="diskValue">--</strong>
+              </div>
+            </div>
+          </header>
+
+          <div id="storageVolumes" class="volume-grid" aria-live="polite">
+            <p class="empty-state">等待磁盘数据</p>
+          </div>
+
+          <aside class="io-console" id="ioConsole" style="--busy: 0" aria-label="整机磁盘活动">
+            <div class="io-console-head">
+              <div>
+                <span>整机磁盘活动</span>
+                <strong id="diskBusy">--</strong>
+              </div>
+              <div class="io-busy-track" aria-hidden="true"><span></span></div>
+            </div>
+            <div class="rate-pair io-rates">
+              <div>
+                <span>读取</span>
+                <strong id="diskReadRate">--</strong>
+              </div>
+              <div>
+                <span>写入</span>
+                <strong id="diskWriteRate">--</strong>
+              </div>
+            </div>
+            <p id="diskScope" class="module-note">整机物理盘 IO（非单个分区独占）</p>
+          </aside>
+        </article>
       </section>
 
-
-      <section class="detail-grid">
-        <article class="panel wide">
-          <div class="section-heading compact">
-            <h2>进程热点</h2>
+      <section class="process-board" aria-labelledby="processHeading">
+        <header class="process-board-head">
+          <div>
+            <h2 id="processHeading">进程热点</h2>
+            <p>按当前 CPU 与常驻内存排序</p>
           </div>
-          <div class="process-grid">
-            <div>
-              <h3>CPU</h3>
+        </header>
+
+        <div class="process-stack">
+          <article class="process-section">
+            <div class="process-section-head">
+              <h3>CPU 占用</h3>
+            </div>
+            <div class="table-scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>PID</th>
-                    <th>用户</th>
-                    <th>进程</th>
-                    <th>CPU</th>
-                    <th>RSS</th>
-                    <th>线程</th>
-                    <th>PPID</th>
+                    <th scope="col">PID</th>
+                    <th scope="col">用户</th>
+                    <th scope="col">进程</th>
+                    <th scope="col">CPU</th>
+                    <th scope="col">RSS</th>
+                    <th scope="col">线程</th>
+                    <th scope="col">PPID</th>
                   </tr>
                 </thead>
                 <tbody id="topCpuTable">
-                  <tr>
-                    <td colspan="7">等待数据</td>
-                  </tr>
+                  <tr><td colspan="7">等待数据</td></tr>
                 </tbody>
               </table>
             </div>
-            <div>
-              <h3>内存</h3>
+          </article>
+
+          <article class="process-section">
+            <div class="process-section-head">
+              <h3>内存占用</h3>
+            </div>
+            <div class="table-scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>PID</th>
-                    <th>进程</th>
-                    <th>RSS</th>
-                    <th>占比</th>
-                    <th>VSZ</th>
-                    <th>匿名</th>
-                    <th>文件页</th>
-                    <th>Swap</th>
+                    <th scope="col">PID</th>
+                    <th scope="col">进程</th>
+                    <th scope="col">RSS</th>
+                    <th scope="col">占比</th>
+                    <th scope="col">VSZ</th>
+                    <th scope="col">匿名</th>
+                    <th scope="col">文件页</th>
+                    <th scope="col">Swap</th>
                   </tr>
                 </thead>
                 <tbody id="topMemoryTable">
-                  <tr>
-                    <td colspan="8">等待数据</td>
-                  </tr>
+                  <tr><td colspan="8">等待数据</td></tr>
                 </tbody>
               </table>
             </div>
-          </div>
-        </article>
+          </article>
+        </div>
       </section>
     </main>
 

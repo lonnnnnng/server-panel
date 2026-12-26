@@ -8,13 +8,13 @@
 
 - CPU：总使用率、各核使用率、负载、频率、用户/系统/IO 等待/steal/idle 分项与温度。
 - 内存：已用、可用、缓存与 Swap 概览。
-- 磁盘：根分区容量、整机物理盘读写吞吐与 IO 忙碌度。
+- 磁盘：各数据卷容量与使用率（自动展示根分区及新增挂载盘）、整机物理盘读写吞吐与 IO 忙碌度。
 - 网络：物理网口累计流量、实时吞吐、包速率、错误与丢包。
 - 进程与网络状态：Top CPU/内存进程、线程、RSS/VSZ、TCP 状态及 TCP/UDP 监听数量；不枚举具体端口或进程归属。
 - 系统：顶部主机摘要、开机时间、运行时长与 CPU 温度。
 - 部署：静态资源内嵌二进制、Linux amd64/arm64 Release、校验和、systemd 管理、开机自启与异常退出重启。
 
-从 v0.1.1 起，页面不再显示硬件详情、主机详情、文件系统、内存细节和网络细节五块区域。v0.1.6 移除网络卡片与进程热点表之间的六项补充指标及端口占用明细列表，v0.1.7 移除其间的两张趋势图；网络吞吐卡片、进程热点表及 TCP/UDP 监听数量保留。采样间隔下限为一秒。网络汇总、UDP 监听与磁盘百分比口径见下文。
+从 v0.1.1 起，页面不再显示硬件详情、主机详情、文件系统详情、内存细节和网络细节五块区域。v0.1.6 移除网络卡片与进程热点表之间的六项补充指标及端口占用明细列表，v0.1.7 移除其间的两张趋势图；v0.1.8 重构整体界面，并在存储区直接展示所有数据卷。网络吞吐、进程热点表及 TCP/UDP 监听数量保留。采样间隔下限为一秒。网络汇总、UDP 监听与磁盘百分比口径见下文。
 
 ## 使用边界
 
@@ -50,17 +50,17 @@ Release 压缩包在以上目录基础上包含 `bin/server-panel`；无需在�
 安装和服务管理需要 Bash、systemd、curl、tar、sha256sum，以及系统自带的 awk、sed、install、mktemp、id 工具。
 
 ```bash
-release_tag=v0.1.7
+release_tag=v0.1.8
 release_url="https://github.com/lonnnnnng/server-panel/releases/download/$release_tag"
 mkdir -p "$HOME/server-panel-download"
 cd "$HOME/server-panel-download"
-curl -fL --retry 3 -O "$release_url/server-panel_0.1.7_linux_amd64.tar.gz"
+curl -fL --retry 3 -O "$release_url/server-panel_0.1.8_linux_amd64.tar.gz"
 curl -fL --retry 3 -O "$release_url/SHA256SUMS"
-grep '  server-panel_0.1.7_linux_amd64.tar.gz$' SHA256SUMS | sha256sum -c -
+grep '  server-panel_0.1.8_linux_amd64.tar.gz$' SHA256SUMS | sha256sum -c -
 
 # 首次安装要求目标目录不存在，避免覆盖其他项目。
 test ! -e "$HOME/server-panel"
-tar -xzf server-panel_0.1.7_linux_amd64.tar.gz -C "$HOME"
+tar -xzf server-panel_0.1.8_linux_amd64.tar.gz -C "$HOME"
 cd "$HOME/server-panel"
 sudo ./scripts/service.sh install --user lee
 ./scripts/service.sh health
@@ -133,11 +133,11 @@ node scripts/verify-live.cjs http://服务器局域网IP:8888
 
 ```bash
 ./scripts/release.sh
-git tag -a v0.1.7 -m '发布服务器面板 v0.1.7'
-git push origin main v0.1.7
-gh release create v0.1.7 dist/server-panel_0.1.7_linux_amd64.tar.gz \
-  dist/server-panel_0.1.7_linux_arm64.tar.gz dist/SHA256SUMS \
-  --verify-tag --title 'Server Panel v0.1.7' --notes-file CHANGELOG.md
+git tag -a v0.1.8 -m '发布服务器面板 v0.1.8'
+git push origin main v0.1.8
+gh release create v0.1.8 dist/server-panel_0.1.8_linux_amd64.tar.gz \
+  dist/server-panel_0.1.8_linux_arm64.tar.gz dist/SHA256SUMS \
+  --verify-tag --title 'Server Panel v0.1.8' --notes-file CHANGELOG.md
 ```
 
 发布脚本拒绝未提交的源码，二进制注入实际提交哈希；`SHA256SUMS` 对应两个 Release 压缩包。构建使用 `CGO_ENABLED=0`，避免依赖构建机的动态 libc。
@@ -151,7 +151,7 @@ gh release create v0.1.7 dist/server-panel_0.1.7_linux_amd64.tar.gz \
 - 内存已用为 `MemTotal - MemAvailable`；缓存独立展示、不与已用堆叠。缺少 MemAvailable 时用 free+buffers+cached+SReclaimable 估算并标注。容量按 1024 进位，标为 KiB/MiB/GiB。
 - 网络累计值来自 `/proc/net/dev`，优先汇总有 sysfs 物理设备的接口，不累加 TUN、Docker bridge 等其他层。没有物理接口时明确标注虚拟回退，可能重复。它不是仅互联网流量，也不保证 bonding/SR-IOV 等复杂拓扑去重。全部接口仍在 `network.interfaces` 返回，所选接口名在 `selectedInterfaces`。
 - 网卡或系统重启会重置累计值；速率逐网口/设备使用真实采样耗时计算，新设备和重置后的首帧不继承旧累计量。首帧尚无差分基线时显示未知。
-- 根分区使用率按 `ceil(used/(used+available)*100)` 对齐 df，分母排除保留块；已用/总量字节仍保留原始容量。找不到根挂载时不以其他挂载冒充。
+- 数据卷来自 `df`，过滤 `tmpfs`、`efivarfs`、`squashfs`、内核伪文件系统等非存储挂载；`/boot` 与 `/boot/efi` 保留在 API 中，页面不把它们当作独立数据盘。根分区使用率按 `ceil(used/(used+available)*100)` 对齐 df，分母排除保留块；已用/总量字节仍保留原始容量。找不到根挂载时不以其他挂载冒充。
 - 磁盘明细包含物理设备和映射设备，汇总优先仅统计整机物理整盘（虚拟机中的 vd/xvd 视为整盘）；busy 为相同设备集合的最高忙碌比例，不是带宽饱和度，也不是根分区独占 IO。无整盘时标注逻辑设备回退，可能重复。
 - TCP LISTEN、UDP UNCONN(07) 按套接字计数，IPv4/IPv6 同端口可分别计数；不枚举具体端口，也不扫描 `/proc/<pid>/fd` 推断 socket 所属进程。
 - 进程 CPU 自动读取 `getconf CLK_TCK`，检测失败保留未知；校验 starttime 防 PID 复用，单核 100% 口径允许多线程进程超过 100%。

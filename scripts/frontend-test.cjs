@@ -42,6 +42,16 @@ assert.notEqual(run('formatDateTime("2026-09-06T05:24:42Z")'), '--');
 run('renderDisk({valid:false,io:{valid:false}})');
 assert.equal(element('diskValue').textContent, '--');
 assert.equal(element('diskReadRate').textContent, '--');
+run(`renderDisk({valid:true,mount:'/',percent:25,total:248215199744,used:57617825792,available:179374231552,
+  filesystems:[
+    {filesystem:'/dev/mapper/ubuntu--vg-ubuntu--lv',type:'ext4',mount:'/',total:248215199744,used:57617825792,available:179374231552,percent:25},
+    {filesystem:'/dev/sda1',type:'ext4',mount:'/mnt/media',total:491106512896,used:209048203264,available:277040467968,percent:44},
+    {filesystem:'/dev/sdb2',type:'ext4',mount:'/boot',total:2040373248,used:211017728,available:1705205760,percent:12}
+  ],io:{valid:true,rateValid:true,scope:'whole-system-physical',busyPercent:12,readRate:1024,writeRate:2048}})`);
+assert.equal(element('diskValue').textContent, '25%');
+assert.equal(element('diskVolumeCount').textContent, '2');
+assert.ok(element('storageVolumes').innerHTML.includes('/mnt/media'));
+assert.ok(!element('storageVolumes').innerHTML.includes('/boot'));
 run('renderNetwork({valid:false}, {valid:false})');
 assert.equal(element('netErrorsDrops').textContent, '--');
 assert.equal(element('tcpEstablished').textContent, '--');
@@ -61,4 +71,4 @@ assert.equal(pollingInterval, 1000);
 assert.throws(() => stream.onmessage({data:'invalid-json'}));
 assert.ok(cleared);
 assert.equal(run('state.fallbackTimer'), null);
-console.log('Frontend metrics, network throughput, process hot spots and 1s SSE fallback verified');
+console.log('Frontend metrics, multiple storage volumes, network throughput, process hot spots and 1s SSE fallback verified');

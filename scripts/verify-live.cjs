@@ -36,6 +36,8 @@ async function main() {
     assert.ok(Array.isArray(m.processes.topCpu) && Array.isArray(m.processes.topMemory), 'process hot spots unavailable');
     assert.equal('listeners' in m.tcp, false, 'port listener details must be omitted');
     assert.equal('ports' in m.tcp, false, 'port list must be omitted');
+    assert.ok(Array.isArray(m.disk.filesystems) && m.disk.filesystems.length >= 1, 'mounted filesystems unavailable');
+    assert.ok(m.disk.filesystems.some((filesystem) => filesystem.mount === '/'), 'root filesystem missing');
     assert.equal(m.memory.used, m.memory.total - m.memory.available);
     near(m.memory.percent, m.memory.used/m.memory.total*100, 'memory percent', 0.001);
     assert.equal(m.disk.percent, Math.ceil(m.disk.used/(m.disk.used+m.disk.available)*100));
@@ -58,7 +60,7 @@ async function main() {
   const m = samples.at(-1);
   console.log(JSON.stringify({health,samples:samples.length,intervalMs:{min:Math.min(...intervals),max:Math.max(...intervals)},
     memoryPercent:m.memory.percent,diskPercent:m.disk.percent,networkScope:m.network.scope,interfaces:m.network.selectedInterfaces,
-    ioScope:m.disk.io.scope,tcpListeners:m.tcp.listening,udpListeners:m.tcp.udpListening,
+    filesystems:m.disk.filesystems.length,ioScope:m.disk.io.scope,tcpListeners:m.tcp.listening,udpListeners:m.tcp.udpListening,
     historyCurrent:true,processCpuAvailable:m.processes.topCpu.some(x=>x.cpuValid)},null,2));
 }
 main().catch(error => { console.error(error.message); process.exitCode = 1; });
